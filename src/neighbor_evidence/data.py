@@ -10,7 +10,8 @@ REVIEWS = Path(os.environ.get("REVIEW_DATA", DATA))
 ROOT = Path(os.environ.get("GRAPH_OUTPUT", "outputs"))
 MASKS = ROOT / "gadbench_masks"
 KEYS = ("tr", "va", "te")
-NAMES = ("amazon", "yelp", "tfinance", "tolokers", "questions", "tsocial", "elliptic")
+NAMES = ("amazon", "yelp", "tfinance", "tolokers", "questions", "tsocial", "elliptic", "reddit", "weibo")
+BINARY_ONLY = ("reddit", "weibo")  # used only with the ten full GADBench splits (Table 7)
 LOW = [(n, .1) for n in ("yelpchi","amazon","elliptic","tfinance","tolokers","questions")]
 LOW += [(n, .01) for n in ("yelpchi","elliptic","tfinance")] + [("tsocial", .001)]
 ALL = [(n, 1.) for n in dict(LOW)] + LOW
@@ -163,4 +164,7 @@ from .evidence import known
 
 
 def official(name):
+    if name in BINARY_ONLY:
+        from .gadbench import graph
+        return graph(DATA / 'gadbench' / 'raw' / 'datasets' / name)
     return load('yelpchi' if name == 'yelp' else name, 40, 1.0)

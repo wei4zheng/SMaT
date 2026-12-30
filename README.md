@@ -50,7 +50,7 @@ Paths below are relative to the appropriate data root.
 | [Heterophilous graphs](https://github.com/yandex-research/heterophilous-graphs/tree/main/data) | `tolokers/tolokers.npz`, `questions/questions.npz` |
 | [T-Finance and T-Social](https://github.com/squareRoot3/Rethinking-Anomaly-Detection#how-to-run) | `tfinance/raw/tfinance`, `tsocial/raw/tsocial` |
 | [Elliptic Bitcoin](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set) | Under `elliptic/raw/elliptic_bitcoin_dataset/` place the three CSV files with prefix `elliptic_txs_` and suffixes `features.csv`, `classes.csv`, `edgelist.csv`. |
-| [GADBench](https://github.com/squareRoot3/GADBench) | Under `gadbench/raw/datasets/` place the six original binaries named `amazon`, `yelp`, `tolokers`, `questions`, `tfinance`, `tsocial`. |
+| [GADBench](https://github.com/squareRoot3/GADBench) | Under `gadbench/raw/datasets/` place the original binaries named `amazon`, `yelp`, `tolokers`, `questions`, `tfinance`, `tsocial`, and for Table 7 also `reddit` and `weibo`. |
 
 ```sh
 python scripts/prepare_data.py amazon yelpchi tolokers questions tfinance tsocial elliptic
@@ -149,3 +149,24 @@ Read `mean`, population `std`, paired `comparisons` and per-trial `records`.
 Use the original GADBench paper for published reference columns. These are
 external values. A and B use validation labels differently, and test nodes
 can overlap across protocols.
+
+### Comparison with published results (Table 7)
+
+Table 7 uses all ten released full splits of five GADBench graphs and of
+Reddit and Weibo. Reddit and Weibo are read directly from the GADBench files.
+Clone [FraudGNAM](https://github.com/suanlab/FraudGNAM) and pass its `results`
+folder, which holds the released per-run results.
+
+```sh
+python scripts/gadbench_masks.py reddit weibo
+python scripts/run.py run --setting full --only yelp amazon tfinance tolokers questions reddit weibo --trials 0 1 2 3 4 5 6 7 8 9 --part all --accept-official-tfinance --jobs 4
+python scripts/published.py --fraudgnam FraudGNAM/results --accept-official-tfinance > published.json
+```
+
+Trials 0–4 of the five GADBench graphs are the runs of the full table above
+and are skipped if present. `published.py` pairs trial k with run k of
+FraudGNAM, which uses the same split, and applies a two-sided Wilcoxon
+signed-rank test to AUPRC, AUROC and Recall@K. On YelpChi and Amazon the ten
+released full splits are identical, so the test there reflects only the seeds.
+The other published networks in Table 7 are taken from Tables 3 and 10 of the
+FraudGNAM paper.

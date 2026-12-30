@@ -71,6 +71,8 @@ def extract(name):
         sample = np.log1p(x[idx]) if transform == 'log1p' else x[idx]
     print('file vs local: nodes',len(y),n,'frauds',int((y==1).sum()),int((local==1).sum()),
           'file edges',edges,'local relation nnz',[a.nnz for a in d['R']], 'file X',x.shape)
+    if name in data.BINARY_ONLY:
+        print('No separate source: the graph is read from this file, so the label and feature checks compare the file with itself.')
     eligible = y>=0
     start = 3305 if name=='amazon' else 0
     if start:

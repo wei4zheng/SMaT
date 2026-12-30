@@ -29,11 +29,13 @@ def tasks(a):
                     yield n,r,seed,parts(n,r)
     else:
         for n in a.only:
-            if n not in data.NAMES or (n == "elliptic" and a.setting == "semi"):
+            if n not in data.NAMES or (n in ("elliptic",)+data.BINARY_ONLY and a.setting == "semi"):
                 raise ValueError(n)
             count = 5 if a.setting == "full" or n == "tsocial" else 10
+            # Full trials 5-9 are selected explicitly (Table 7). They are not run on T-Social and Elliptic.
+            limit = 10 if a.setting == "full" and n not in ("tsocial","elliptic") else count
             for i in range(count) if a.trials is None else a.trials:
-                if i not in range(count):
+                if i not in range(limit):
                     raise ValueError(i)
                 yield n,a.setting,i,['t2','rivals']
 
