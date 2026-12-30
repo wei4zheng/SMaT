@@ -1,0 +1,17 @@
+data/
+outputs/
+cache/
+**/__pycache__/
+*.py[cod]
+*.log
+*.np[yz]
+*.mat
+*.csv
+*.pt
+*.pkl
+*.zip
+*.json
+preds*/
+gadbench_masks/
+.venv/
+.pytest_cache/
